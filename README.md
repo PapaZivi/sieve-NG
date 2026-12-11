@@ -97,10 +97,11 @@ Click on the test or build status to see more details or to [download nightly bu
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation.
 
-## Thunderbird compatibility release 26.12.0
+## Thunderbird compatibility release 26.12.1
 
 The Thunderbird add-on declares support for Thunderbird 128.0 through 163.*,
 including the current 163 beta series. The minimum version remains unchanged.
 GitHub Actions runs the unit tests, lint checks and the Thunderbird integration
 smoke tests against Release, Beta and Daily before publishing the release assets.
 The release update manifest takes its compatibility limits from `src/wx/manifest.json`.
+The macOS x64 package builds on an explicitly selected Intel runner.

@@ -3,7 +3,7 @@
 ## Add-on
 
 - Name: sieve-NG
-- Version: 26.12.0
+- Version: 26.12.1
 - Repository: https://github.com/PapaZivi/sieve-NG
 - License: GNU Affero General Public License v3.0
 
@@ -37,7 +37,7 @@ npm run gulp -- "wx:package-xpi"
 The resulting add-on is:
 
 ```text
-build/sieve-NG-26.12.0.xpi
+build/sieve-NG-26.12.1.xpi
 ```
 
 For a clean rebuild, run:
@@ -55,7 +55,7 @@ The optional test suite can be executed with:
 npm test
 ```
 
-It contains 261 tests. ESLint can be run with `npm run lint`; the inherited
+It contains 268 tests. ESLint can be run with `npm run lint`; the inherited
 upstream source currently reports warnings but no lint errors.
 
 ## Included third-party libraries
