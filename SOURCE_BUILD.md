@@ -3,7 +3,7 @@
 ## Add-on
 
 - Name: sieve-NG
-- Version: 0.6.2
+- Version: 26.12.0
 - Repository: https://github.com/PapaZivi/sieve-NG
 - License: GNU Affero General Public License v3.0
 
@@ -37,7 +37,7 @@ npm run gulp -- "wx:package-xpi"
 The resulting add-on is:
 
 ```text
-build/sieve-NG-0.6.2.xpi
+build/sieve-NG-26.12.0.xpi
 ```
 
 For a clean rebuild, run:

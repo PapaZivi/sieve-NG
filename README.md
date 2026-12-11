@@ -96,3 +96,11 @@ Continuous builds are triggered upon each change to the master. You can find the
 Click on the test or build status to see more details or to [download nightly build Artifacts](https://github.com/thsmi/sieve/wiki/FAQ---General-Questions#nightly-build-artifacts). The later can be accessed by selecting a build and then clicking on "Published" in the "Related" section.
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+## Thunderbird compatibility release 26.12.0
+
+The Thunderbird add-on declares support for Thunderbird 128.0 through 163.*,
+including the current 163 beta series. The minimum version remains unchanged.
+GitHub Actions runs the unit tests, lint checks and the Thunderbird integration
+smoke tests against Release, Beta and Daily before publishing the release assets.
+The release update manifest takes its compatibility limits from `src/wx/manifest.json`.

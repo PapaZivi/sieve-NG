@@ -9,7 +9,7 @@ on:
       tag:
         description: Existing release tag to upload the packages to
         required: true
-        default: "26.10.1"
+        default: "26.12.0"
 
 env:
   RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -18,6 +18,11 @@ permissions:
   contents: write
 
 jobs:
+  compatibility:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/thunderbird-compatibility.yml
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -28,7 +33,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify tag and package version
-        run: node -e "if (!/^\d{2}\.(?:[1-9]|1[0-2])(?:\.[1-9]\d*)?$/.test(process.env.RELEASE_TAG) || (require('./package.json').addonVersion || require('./package.json').version) !== process.env.RELEASE_TAG) process.exit(1)"
+        run: node -e "if (!/^\d{2}\.(?:[1-9]|1[0-2])\.\d+$/.test(process.env.RELEASE_TAG) || (require('./package.json').addonVersion || require('./package.json').version) !== process.env.RELEASE_TAG) process.exit(1)"
       - run: npm run lint
       - run: npm test
 
@@ -161,17 +166,19 @@ jobs:
   release:
     permissions:
       contents: write
-    needs: [thunderbird-and-web, windows, linux, macos]
+    needs: [compatibility, thunderbird-and-web, windows, linux, macos]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v6
         with:
           path: release-assets
+          pattern: "{thunderbird-and-web,windows,linux,macos}"
           merge-multiple: true
       - name: Generate Thunderbird update manifest
         shell: bash
         run: |
-          node -e 'const fs = require("fs"); const version = process.env.RELEASE_TAG; const repository = process.env.GITHUB_REPOSITORY; const base = "https://github.com/" + repository + "/releases"; const download = base + "/download/" + version + "/sieve-NG-" + version; const info = base + "/tag/" + version; const update = { addons: { "sieve-ng@hightext.de": { updates: [{ version: version, update_link: download + ".xpi", update_info_url: info, browser_specific_settings: { gecko: { strict_min_version: "128.0", strict_max_version: "158.*" } } }] } }, applications: { "sieve-ng": { updates: [{ version: version, update_info_url: info, downloads: { "win32-x64": download + "-win32-x64.msi", "linux-x64": download + "-linux-x64.AppImage", "darwin-x64": download + "-macos-x64.zip" } }] } } }; fs.writeFileSync("release-assets/update.json", JSON.stringify(update, null, 2) + "\n");'
+          node -e 'const fs = require("fs"); const manifest = JSON.parse(fs.readFileSync("src/wx/manifest.json", "utf8")); const gecko = manifest.browser_specific_settings.gecko; const version = process.env.RELEASE_TAG; if (manifest.version !== version) throw new Error("Release tag and manifest version differ"); const repository = process.env.GITHUB_REPOSITORY; const base = "https://github.com/" + repository + "/releases"; const download = base + "/download/" + version + "/sieve-NG-" + version; const info = base + "/tag/" + version; const update = { addons: { "sieve-ng@hightext.de": { updates: [{ version: version, update_link: download + ".xpi", update_info_url: info, browser_specific_settings: { gecko: { strict_min_version: gecko.strict_min_version, strict_max_version: gecko.strict_max_version } } }] } }, applications: { "sieve-ng": { updates: [{ version: version, update_info_url: info, downloads: { "win32-x64": download + "-win32-x64.msi", "linux-x64": download + "-linux-x64.AppImage", "darwin-x64": download + "-macos-x64.zip" } }] } } }; fs.writeFileSync("release-assets/update.json", JSON.stringify(update, null, 2) + "\n");'
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
